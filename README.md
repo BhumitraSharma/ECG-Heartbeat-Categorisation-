@@ -23,6 +23,21 @@ Windows, Linux and macOS.
 > externally validated, and must not be used to make patient-care decisions.
 > Model probabilities are not calibrated clinical confidence scores.
 
+## Quick start
+
+Launch the local interactive dashboard from the repository root:
+
+```bash
+python app.py
+```
+
+Open <http://127.0.0.1:5000>, then paste a JSON array of 187 values, upload a
+`.json` array, or load one of the included examples. Choose both models or a
+single task and select **Analyze ECG**. The dashboard calls the existing
+inference pipeline unchanged; see
+[Section 8.12](#812-interactive-ecg-web-application) for the full workflow and
+API details.
+
 ---
 
 ## Contents
