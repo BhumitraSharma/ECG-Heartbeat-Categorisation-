@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta
+    name="description"
+    content="Local academic dashboard for 187-sample ECG heartbeat classification with saved MIT-BIH and PTB models."
+  >
+  <title>Beat by Beat — ECG Heartbeat Classification</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <p class="eyebrow">AI 594 · Academic Research Prototype</p>
+        <h1>Beat by Beat</h1>
+        <p class="subtitle">ECG Heartbeat Classification</p>
+        <p class="header-description">
+          Submit one preprocessed 187-sample heartbeat and run the existing
+          trained models locally.
+        </p>
+      </div>
+
+      <div
+        class="health-indicator"
+        id="health-indicator"
+        data-state="checking"
+        role="status"
+        aria-live="polite"
+      >
+        <span class="health-dot" aria-hidden="true"></span>
+        <span id="health-text">Checking model readiness…</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <section class="panel input-panel" aria-labelledby="input-heading">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Step 1</p>
+          <h2 id="input-heading">Provide an ECG array</h2>
+        </div>
+        <p class="section-note">
+          One already-segmented, normalized heartbeat with exactly 187 values.
+        </p>
+      </div>
+
+      <div class="input-grid">
+        <div class="paste-column">
+          <label class="field-label" for="ecg-input">Paste a JSON array</label>
+          <textarea
+            id="ecg-input"
+            class="ecg-textarea"
+            rows="9"
+            spellcheck="false"
+            autocomplete="off"
+            aria-describedby="input-help input-validation"
+            placeholder="[0.98, 0.85, 0.62, …]"
+          ></textarea>
+          <p id="input-help" class="field-help">
+            Use the 187 preprocessed values, not a raw recording or ECG image.
+          </p>
+          <div class="input-status-row">
+            <span id="input-count" class="input-count">0 values</span>
+            <span class="expected-count">Expected: 187</span>
+          </div>
+          <p id="input-validation" class="validation-status" role="status" aria-live="polite">
+            Waiting for input.
+          </p>
+
+          <div class="button-row">
+            <button type="button" id="clear-button" class="button button-secondary">
+              Clear
+            </button>
+            <button type="button" id="load-mitbih-button" class="button button-ghost">
+              Load MIT-BIH example
+            </button>
+            <button type="button" id="load-ptb-button" class="button button-ghost">
+              Load PTB example
+            </button>
+          </div>
+        </div>
+
+        <div class="upload-column">
+          <span class="field-label" id="upload-label">Upload JSON file</span>
+          <div
+            id="drop-zone"
+            class="drop-zone"
+            aria-labelledby="upload-label"
+          >
+            <p class="drop-title">Drag and drop a .json file here</p>
+            <p class="drop-help">or choose a file from this computer</p>
+            <input
+              type="file"
+              id="file-input"
+              accept=".json,application/json"
+              hidden
+            >
+            <button type="button" id="browse-button" class="button button-secondary">
+              Choose file
+            </button>
+            <p class="drop-note">
+              The browser reads the file locally. Uploaded files are never
+              stored by the server.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="model-selector">
+        <legend>Classification task</legend>
+        <div class="model-options">
+          <label class="model-option">
+            <input type="radio" name="model" value="both" checked>
+            <span>Both models</span>
+          </label>
+          <label class="model-option">
+            <input type="radio" name="model" value="MIT-BIH">
+            <span>MIT-BIH only</span>
+          </label>
+          <label class="model-option">
+            <input type="radio" name="model" value="PTB">
+            <span>PTB only</span>
+          </label>
+        </div>
+        <p class="field-help">
+          MIT-BIH performs five-class heartbeat classification; PTB performs a
+          binary Normal/Abnormal task. Their outputs are independent and not
+          directly comparable, so they are not combined into a consensus
+          diagnosis.
+        </p>
+      </fieldset>
+
+      <div class="analyze-row">
+        <button type="button" id="analyze-button" class="button button-primary">
+          Analyze ECG
+        </button>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section
+      id="loading-panel"
+      class="panel loading-panel"
+      aria-live="polite"
+      hidden
+    >
+      <span class="spinner" aria-hidden="true"></span>
+      <div>
+        <p class="loading-title">Extracting ECG features and running classifiers…</p>
+        <div class="indeterminate-track" aria-hidden="true">
+          <span class="indeterminate-bar"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="empty-state" class="panel empty-state">
+      <p class="empty-title">No prediction yet</p>
+      <p>
+        Paste a 187-value array, upload a JSON file, or load an example, then
+        select <strong>Analyze ECG</strong>.
+      </p>
+    </section>
+
+    <section id="results-section" class="results-section" aria-labelledby="results-heading" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Step 2</p>
+          <h2 id="results-heading">Prediction results</h2>
+        </div>
+        <p class="section-note" id="results-note"></p>
+      </div>
+
+      <div id="result-cards" class="result-grid"></div>
+
+      <section class="panel waveform-panel" aria-labelledby="waveform-heading">
+        <div class="panel-heading-row">
+          <div>
+            <h3 id="waveform-heading">Input ECG waveform</h3>
+            <p class="section-note">
+              Time in seconds and normalized amplitude. The classifier receives
+              the original array unchanged.
+            </p>
+          </div>
+          <label class="toggle-label">
+            <input type="checkbox" id="show-full-waveform">
+            <span>Show full padded waveform</span>
+          </label>
+        </div>
+        <p id="waveform-note" class="waveform-note"></p>
+        <div class="waveform-frame">
+          <svg
+            id="waveform-svg"
+            class="waveform-svg"
+            viewBox="0 0 900 320"
+            role="img"
+            aria-labelledby="waveform-title waveform-desc"
+          >
+            <title id="waveform-title">Submitted ECG waveform</title>
+            <desc id="waveform-desc">Line plot of the submitted normalized ECG values.</desc>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel metrics-panel" aria-labelledby="metrics-heading">
+        <div class="panel-heading-row">
+          <h3 id="metrics-heading">Technical summary</h3>
+          <span class="tag" id="metrics-source">Measured at request time</span>
+        </div>
+        <dl class="metrics-grid">
+          <div class="metric">
+            <dt>Original ECG values</dt>
+            <dd>
+              187
+              <span class="metric-kind">Model input contract</span>
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>Engineered features</dt>
+            <dd>
+              72
+              <span class="metric-kind">Model input contract</span>
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>Combined feature count</dt>
+            <dd>
+              259
+              <span class="metric-kind">Model input contract</span>
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>Sampling rate</dt>
+            <dd>
+              125 Hz
+              <span class="metric-kind">Model input contract</span>
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>Effective signal length</dt>
+            <dd>
+              <span id="effective-length">—</span>
+              <span class="metric-kind">Measured from input</span>
+            </dd>
+          </div>
+          <div class="metric">
+            <dt>Total processing time</dt>
+            <dd>
+              <span id="total-time">—</span>
+              <span class="metric-kind">Measured at request time</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="result-actions">
+        <button type="button" id="download-button" class="button button-secondary">
+          Download Results
+        </button>
+        <p class="field-help">
+          Downloads the actual JSON inference response. Nothing is stored on the
+          server.
+        </p>
+      </div>
+    </section>
+
+    <details class="panel evaluation-panel">
+      <summary>Model Evaluation</summary>
+      <p class="field-help">
+        Historical held-out test results from the completed research run. These
+        are not performance measurements for the current input.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              <th scope="col">MIT-BIH</th>
+              <th scope="col">PTB</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Accuracy</th>
+              <td>98.64%</td>
+              <td>99.04%</td>
+            </tr>
+            <tr>
+              <th scope="row">Macro-F1</th>
+              <td>0.9284</td>
+              <td>0.9880</td>
+            </tr>
+            <tr>
+              <th scope="row">Balanced accuracy</th>
+              <td>0.9153</td>
+              <td>0.9873</td>
+            </tr>
+            <tr>
+              <th scope="row">MCC</th>
+              <td>0.9549</td>
+              <td>0.9760</td>
+            </tr>
+            <tr>
+              <th scope="row">ROC-AUC</th>
+              <td>0.9953</td>
+              <td>0.9975</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <footer class="app-footer">
+    <p class="footer-strong">
+      Academic research prototype. Not intended for clinical diagnosis.
+    </p>
+    <p>
+      Model probabilities are not clinically calibrated confidence estimates.
+      Patient-independent generalization has not been established.
+    </p>
+    <p>
+      Input must match the preprocessed 187-sample ECG format used during
+      training. Arbitrary raw clinical recordings and ECG photographs are not
+      supported.
+    </p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

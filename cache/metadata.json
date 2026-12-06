@@ -1,0 +1,8 @@
+{
+  "seed": 37,
+  "cv_folds": 5,
+  "sampling_rate": 125,
+  "raw_features": 187,
+  "engineered_features": 72,
+  "feature_version": 1
+}

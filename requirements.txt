@@ -1,0 +1,32 @@
+# Beat by Beat — research and inference dependencies
+# Versions reflect the existing project environment (Python 3.10).
+# Do not upgrade blindly: joblib model deserialization depends on the
+# scikit-learn and XGBoost versions used to create the saved artifacts.
+
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.11.4
+scikit-learn==1.4.2
+xgboost==3.2.0
+PyWavelets==1.8.0
+matplotlib==3.10.9
+seaborn==0.13.2
+imbalanced-learn==0.14.2
+joblib==1.6.0
+tqdm==4.67.1
+
+# Required only to open or reproduce the research notebook. The standalone
+# inference application (features.py, predict.py, demo.py) does not need it.
+notebook==7.6.5
+
+# Local web presentation layer (app.py). Flask 3.1.1 was already installed in
+# the verified environment; the existing pins above are unchanged.
+Flask==3.1.1
+
+# macOS note for XGBoost:
+# XGBoost uses OpenMP. If the native library cannot be found on macOS, install
+# the OpenMP runtime with Homebrew (not executed automatically):
+#
+#     brew install libomp
+#
+# Linux users normally need the distribution's OpenMP runtime instead.
