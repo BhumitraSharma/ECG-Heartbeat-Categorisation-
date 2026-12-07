@@ -23,6 +23,27 @@ Windows, Linux and macOS.
 > externally validated, and must not be used to make patient-care decisions.
 > Model probabilities are not calibrated clinical confidence scores.
 
+## Project at a glance
+
+| Path | What it contains |
+|---|---|
+| `ECG Hearbeat Categorization.ipynb` | Research record: data audit, EDA, feature experiments, model benchmarking, tuning and held-out evaluation. |
+| `features.py` | Reusable feature extraction: 72 engineered features and the 259-column combined input. |
+| `predict.py` | `ECGClassifier` inference library and CLI. The notebook imports it; the app and tests use it. |
+| `demo.py` | Matplotlib prediction report. |
+| `app.py`, `templates/`, `static/` | Local Flask dashboard. |
+| `tests/` | Feature, inference and web tests. |
+| `models/`, `results/`, `outputs/` | Saved models, experiment tables and generated figures. |
+| `examples/` | Example heartbeat inputs and an end-to-end script. |
+
+The notebook is the research record and is not imported by the application.
+Feature engineering and inference live in `features.py` and `predict.py`, which
+the notebook imports (`from predict import ECGClassifier`) and the app and
+tests reuse. The app only loads the frozen models; it never trains or changes
+them. The notebook stays at the repository root so its relative dataset paths
+and imports keep working; the reusable code is kept in the Python modules
+rather than copied into notebook cells.
+
 ## Quick start
 
 Launch the local interactive dashboard from the repository root:
@@ -40,8 +61,58 @@ API details.
 
 **Model card:** [MODEL_CARD.md](MODEL_CARD.md) documents both frozen
 classifiers — intended use, datasets, features, architecture, training,
-evaluation, baseline comparisons, ethical considerations, limitations and
-references.
+evaluation with figures, baseline comparisons, ethical considerations,
+limitations and references.
+
+## Training and evaluation
+
+Training and evaluation run from the research notebook. Inference does not need
+the notebook.
+
+1. Install the pinned dependencies:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+2. Place `mitbih_train.csv`, `mitbih_test.csv`, `ptbdb_normal.csv` and
+   `ptbdb_abnormal.csv` in the repository root. They are not tracked because of
+   their size.
+
+3. Start Jupyter from the repository root and run the notebook top to bottom:
+
+   ```bash
+   jupyter lab "ECG Hearbeat Categorization.ipynb"
+   ```
+
+   The notebook writes the trained models to `models/`, the experiment tables
+   to `results/` and the report figures to `outputs/`.
+
+Headless execution is also possible, but takes a long time because it reruns
+feature extraction, cross-validation, SMOTE and randomized tuning:
+
+```bash
+jupyter nbconvert --to notebook --execute \
+    --output "ECG Hearbeat Categorization (executed).ipynb" \
+    "ECG Hearbeat Categorization.ipynb"
+```
+
+This writes a separate executed notebook and leaves the original research
+record unchanged.
+
+After training, check the frozen pipeline without retraining. The dataset files
+must be present for the example script:
+
+```bash
+MPLBACKEND=Agg python3 -m unittest discover -s tests -v
+python3 examples/run_example.py
+```
+
+The tests cover feature extraction, inference, input validation and the web
+API. `examples/run_example.py` runs one fixed held-out heartbeat from each
+dataset and writes a visual report.
 
 ---
 
@@ -1171,15 +1242,18 @@ standard model-card structure:
 - **Model and data description** — datasets, class distributions, preprocessing,
   known biases, the 259-column feature representation and architecture.
 - **Training and evaluation** — validation protocol, imbalance handling,
-  hyperparameter search, environment, held-out metrics, per-class reports and
-  baseline comparisons.
+  hyperparameter search, environment, held-out metrics, per-class reports,
+  baseline comparisons and two evaluation figures.
 - **Ethical considerations** — fairness and bias, privacy and security.
 - **Limitations and recommendations** — known limitations and guidance.
 - **Additional information** — references, license and contact.
 
-The card reports the saved artifacts and existing result files; no model was
-retrained, refitted or re-evaluated to produce it. It is linked from the top of
-this README and the repository structure above.
+The evaluation figures are `outputs/model_card_evaluation.png` (headline
+metrics, per-class F1 and cross-validation versus test) and
+`outputs/model_card_baselines.png` (baseline progression). They are generated
+from the saved result tables. The card reports the existing artifacts; no model
+was retrained, refitted or re-evaluated to produce it. It is linked from the top
+of this README and the repository structure above.
 
 ---
 
