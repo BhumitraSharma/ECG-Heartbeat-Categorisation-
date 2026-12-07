@@ -31,12 +31,17 @@ Launch the local interactive dashboard from the repository root:
 python app.py
 ```
 
-Open <http://127.0.0.1:5000>, then paste a JSON array of 187 values, upload a
+Open <http://127.0.0.1:8000>, then paste a JSON array of 187 values, upload a
 `.json` array, or load one of the included examples. Choose both models or a
 single task and select **Analyze ECG**. The dashboard calls the existing
 inference pipeline unchanged; see
 [Section 8.12](#812-interactive-ecg-web-application) for the full workflow and
 API details.
+
+**Model card:** [MODEL_CARD.md](MODEL_CARD.md) documents both frozen
+classifiers — intended use, datasets, features, architecture, training,
+evaluation, baseline comparisons, ethical considerations, limitations and
+references.
 
 ---
 
@@ -55,6 +60,8 @@ API details.
 11. [Conclusion](#11-conclusion)
 12. [References and dataset attribution](#12-references-and-dataset-attribution)
 13. [Research-only disclaimer](#13-research-only-disclaimer)
+
+**Model card:** [MODEL_CARD.md](MODEL_CARD.md)
 
 ---
 
@@ -805,6 +812,7 @@ AI 594/
 ├── ECG Hearbeat Categorization.ipynb   # authoritative research notebook
 ├── LICENSE                             # MIT license for the code
 ├── README.md
+├── MODEL_CARD.md                       # model card for both classifiers
 ├── requirements.txt
 ├── .gitignore
 ├── features.py                         # 72 engineered + 259 combined features
@@ -1092,7 +1100,7 @@ dependencies are installed. Flask 3.1.1 is already installed and pinned in
 python app.py
 ```
 
-Open <http://127.0.0.1:5000>. The server binds to `127.0.0.1` with debug mode
+Open <http://127.0.0.1:8000>. The server binds to `127.0.0.1` with debug mode
 and the automatic reloader disabled.
 
 **Use**
@@ -1151,6 +1159,27 @@ Prediction response
 Matplotlib PNG workflow in `demo.py` remains unchanged. The interface is an
 academic research prototype, not a clinical diagnostic tool; model
 probabilities are not calibrated clinical confidence estimates.
+
+### 8.13 Model card
+
+[MODEL_CARD.md](MODEL_CARD.md) documents both frozen classifiers using a
+standard model-card structure:
+
+- **Model details** — names, version, type, classifiers, artifacts, classes,
+  input contract and developers.
+- **Intended use** — primary use, intended users and out-of-scope cases.
+- **Model and data description** — datasets, class distributions, preprocessing,
+  known biases, the 259-column feature representation and architecture.
+- **Training and evaluation** — validation protocol, imbalance handling,
+  hyperparameter search, environment, held-out metrics, per-class reports and
+  baseline comparisons.
+- **Ethical considerations** — fairness and bias, privacy and security.
+- **Limitations and recommendations** — known limitations and guidance.
+- **Additional information** — references, license and contact.
+
+The card reports the saved artifacts and existing result files; no model was
+retrained, refitted or re-evaluated to produce it. It is linked from the top of
+this README and the repository structure above.
 
 ---
 
@@ -1232,7 +1261,8 @@ triage, or presented to patients as a diagnosis.
 - Evaluate cost-sensitive thresholds and abstention behaviour.
 - Add multi-lead and demographic fairness analyses where metadata permit.
 - Perform nested cross-validation and prospective shadow-mode evaluation.
-- Publish a model card and datasheet with the final deployment package.
+- Extend the published [model card](MODEL_CARD.md) with a dataset datasheet and
+  external-validation results.
 
 ---
 
