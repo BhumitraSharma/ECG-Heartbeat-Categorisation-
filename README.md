@@ -14,8 +14,7 @@ data audit, exploratory analysis, feature engineering, model benchmarking,
 feature-selection experiments, imbalance experiments, hyperparameter search and
 held-out evaluation. This repository adds a standalone inference application,
 a presentation-ready visual report, lightweight tests and this documentation.
-The inference application is plain cross-platform Python: **macOS is not
-required**, and the same `ECGClassifier(...).predict(ecg_values)` call works on
+The inference application is plain cross-platform Python, and the same `ECGClassifier(...).predict(ecg_values)` call works on
 Windows, Linux and macOS.
 
 > **Research-only disclaimer.** This is not a clinically validated diagnostic
@@ -918,22 +917,17 @@ AI 594/
 
 ### 8.2 Installation and platform support
 
-#### macOS is not required
 
 **The prediction application runs on any standard computer — Windows, Linux or
-macOS.** Nothing in the repository is tied to Apple hardware or macOS:
-
-- `features.py`, `predict.py` and `demo.py` contain no `sys.platform` checks, no
-  Apple frameworks, no macOS-only imports, and no GPU or special-hardware
+macOS.** 
+- `features.py`, `predict.py` and `demo.py` contain no `sys.platform` checks, no GPU or special-hardware
   requirements.
 - The saved classifiers are portable `joblib` artifacts; the same
   `ECGClassifier(...).predict(ecg_values)` call works on every supported
   platform.
-- The input contract is a plain array-like object of **187** numeric values in
-  `[0, 1]`; no device drivers or OS-specific file formats are involved.
 
 The only platform-specific detail is the optional OpenMP runtime discussed
-below, and it does **not** require a Mac.
+below.
 
 The verified environment is Python **3.10.0**. From the project root:
 
@@ -1293,6 +1287,17 @@ by this repository.
 **Intended use.** The appropriate use is education, methodology demonstration
 and research experimentation. It should not be deployed autonomously, used for
 triage, or presented to patients as a diagnosis.
+
+**AI-assisted development disclosure.** Claude cursor, open code and chatGPT 
+was used for formulating syntax reviewing, performance advice, algorithm formulation, 
+documentation drafting and formating. The research design,
+model selection, experiments and conclusions are the author's own work.
+AI-generated suggestions were treated as drafts, not as authority.
+  
+**Human verification.** Every AI-suggested change was reviewed by the author
+  before use. Results are not accepted on an AI tool's word, they come from
+  the saved experiment files in `results/`, the held-out evaluation and the
+  automated tests (`python3 -m unittest discover -s tests`).
 
 ---
 
